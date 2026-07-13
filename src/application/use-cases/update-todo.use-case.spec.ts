@@ -1,0 +1,33 @@
+import { createMockTodoRepository, MockTodoRepository } from '../../domain/repositories/todo.repository.mock';
+import { Todo } from '../../domain/entities/todo.entity';
+import { TodoNotFoundError } from '../../domain/errors/todo-not-found.error';
+import { UpdateTodoUseCase } from './update-todo.use-case';
+
+describe('UpdateTodoUseCase', () => {
+  let repository: MockTodoRepository;
+  let useCase: UpdateTodoUseCase;
+
+  beforeEach(() => {
+    repository = createMockTodoRepository();
+    repository.save.mockImplementation(async (todo) => todo);
+    useCase = new UpdateTodoUseCase(repository);
+  });
+
+  it('updates title and description and persists the change', async () => {
+    const todo = new Todo({ id: '1', title: 'Old title' });
+    repository.findById.mockResolvedValue(todo);
+
+    const result = await useCase.execute('1', { title: 'New title', description: 'New desc' });
+
+    expect(result.title).toBe('New title');
+    expect(result.description).toBe('New desc');
+    expect(repository.save).toHaveBeenCalledWith(todo);
+  });
+
+  it('throws TodoNotFoundError when the todo does not exist', async () => {
+    repository.findById.mockResolvedValue(null);
+
+    await expect(useCase.execute('missing', { title: 'X' })).rejects.toThrow(TodoNotFoundError);
+    expect(repository.save).not.toHaveBeenCalled();
+  });
+});
