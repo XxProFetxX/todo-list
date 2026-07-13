@@ -3,6 +3,7 @@ import { CreateTodoUseCase } from '../../application/use-cases/create-todo.use-c
 import { DeleteTodoUseCase } from '../../application/use-cases/delete-todo.use-case';
 import { GetTodoUseCase } from '../../application/use-cases/get-todo.use-case';
 import { ListTodosUseCase } from '../../application/use-cases/list-todos.use-case';
+import { ListOverdueTodosUseCase } from '../../application/use-cases/list-overdue-todos.use-case';
 import { ToggleTodoUseCase } from '../../application/use-cases/toggle-todo.use-case';
 import { UpdateTodoUseCase } from '../../application/use-cases/update-todo.use-case';
 import { CreateTodoDto } from '../../application/dtos/create-todo.dto';
@@ -15,6 +16,7 @@ export class TodoController {
   constructor(
     private readonly createTodoUseCase: CreateTodoUseCase,
     private readonly listTodosUseCase: ListTodosUseCase,
+    private readonly listOverdueTodosUseCase: ListOverdueTodosUseCase,
     private readonly getTodoUseCase: GetTodoUseCase,
     private readonly updateTodoUseCase: UpdateTodoUseCase,
     private readonly deleteTodoUseCase: DeleteTodoUseCase,
@@ -30,6 +32,14 @@ export class TodoController {
   @Get()
   async findAll(): Promise<TodoResponse[]> {
     const todos = await this.listTodosUseCase.execute();
+    return todos.map(toTodoResponse);
+  }
+
+  // Must be declared before the ':id' route below — otherwise Nest would
+  // match GET /todos/overdue against ':id' and treat "overdue" as an id.
+  @Get('overdue')
+  async findOverdue(): Promise<TodoResponse[]> {
+    const todos = await this.listOverdueTodosUseCase.execute();
     return todos.map(toTodoResponse);
   }
 

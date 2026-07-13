@@ -8,6 +8,8 @@ function toTodoResponse(todo) {
         description: todo.description,
         completed: todo.completed,
         createdAt: todo.createdAt,
+        dueDate: todo.dueDate,
+        isOverdue: todo.isOverdue(),
     };
 }
 //# sourceMappingURL=todo-response.mapper.js.map

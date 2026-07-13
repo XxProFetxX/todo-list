@@ -80,4 +80,36 @@ describe('Todo HTTP API (integration)', () => {
   it('returns 404 when deleting a non-existent todo', async () => {
     await request(app.getHttpServer()).delete('/todos/does-not-exist').expect(404);
   });
+
+  describe('GET /todos/overdue', () => {
+    it('includes a todo with a past dueDate that is not completed', async () => {
+      const createResponse = await request(app.getHttpServer())
+        .post('/todos')
+        .send({ title: 'Overdue task', dueDate: '2000-01-01T00:00:00.000Z' })
+        .expect(201);
+      const id = createResponse.body.id;
+
+      const overdueResponse = await request(app.getHttpServer()).get('/todos/overdue').expect(200);
+
+      expect(overdueResponse.body.some((todo: { id: string }) => todo.id === id)).toBe(true);
+
+      await request(app.getHttpServer()).delete(`/todos/${id}`).expect(204);
+    });
+
+    it('excludes a todo with a past dueDate that is completed', async () => {
+      const createResponse = await request(app.getHttpServer())
+        .post('/todos')
+        .send({ title: 'Completed overdue task', dueDate: '2000-01-01T00:00:00.000Z' })
+        .expect(201);
+      const id = createResponse.body.id;
+
+      await request(app.getHttpServer()).patch(`/todos/${id}/toggle`).expect(200);
+
+      const overdueResponse = await request(app.getHttpServer()).get('/todos/overdue').expect(200);
+
+      expect(overdueResponse.body.some((todo: { id: string }) => todo.id === id)).toBe(false);
+
+      await request(app.getHttpServer()).delete(`/todos/${id}`).expect(204);
+    });
+  });
 });

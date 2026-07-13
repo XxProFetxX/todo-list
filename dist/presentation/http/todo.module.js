@@ -12,6 +12,7 @@ const todo_repository_1 = require("../../domain/repositories/todo.repository");
 const in_memory_todo_repository_1 = require("../../infrastructure/persistence/in-memory-todo.repository");
 const create_todo_use_case_1 = require("../../application/use-cases/create-todo.use-case");
 const list_todos_use_case_1 = require("../../application/use-cases/list-todos.use-case");
+const list_overdue_todos_use_case_1 = require("../../application/use-cases/list-overdue-todos.use-case");
 const get_todo_use_case_1 = require("../../application/use-cases/get-todo.use-case");
 const update_todo_use_case_1 = require("../../application/use-cases/update-todo.use-case");
 const delete_todo_use_case_1 = require("../../application/use-cases/delete-todo.use-case");
@@ -27,6 +28,7 @@ exports.TodoModule = TodoModule = __decorate([
             { provide: todo_repository_1.TODO_REPOSITORY, useClass: in_memory_todo_repository_1.InMemoryTodoRepository },
             create_todo_use_case_1.CreateTodoUseCase,
             list_todos_use_case_1.ListTodosUseCase,
+            list_overdue_todos_use_case_1.ListOverdueTodosUseCase,
             get_todo_use_case_1.GetTodoUseCase,
             update_todo_use_case_1.UpdateTodoUseCase,
             delete_todo_use_case_1.DeleteTodoUseCase,

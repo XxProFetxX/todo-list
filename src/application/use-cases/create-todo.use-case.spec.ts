@@ -35,4 +35,17 @@ describe('CreateTodoUseCase', () => {
     expect(first.id).toBeTruthy();
     expect(second.id).toBeTruthy();
   });
+
+  it('converts the dueDate ISO string to a Date on the created Todo', async () => {
+    const result = await useCase.execute({ title: 'Buy milk', dueDate: '2999-01-01T00:00:00.000Z' });
+
+    expect(result.dueDate).toBeInstanceOf(Date);
+    expect(result.dueDate?.toISOString()).toBe('2999-01-01T00:00:00.000Z');
+  });
+
+  it('leaves dueDate undefined when not provided', async () => {
+    const result = await useCase.execute({ title: 'Buy milk' });
+
+    expect(result.dueDate).toBeUndefined();
+  });
 });

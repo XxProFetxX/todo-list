@@ -1,14 +1,18 @@
+import { InvalidTodoTitleError } from '../errors/invalid-todo-title.error';
+
 export interface TodoProps {
   id: string;
   title: string;
   description?: string;
   completed?: boolean;
   createdAt?: Date;
+  dueDate?: Date;
 }
 
 export interface UpdateTodoDetails {
   title?: string;
   description?: string;
+  dueDate?: Date;
 }
 
 /**
@@ -22,6 +26,7 @@ export class Todo {
   private _title: string;
   private _description?: string;
   private _completed: boolean;
+  private _dueDate?: Date;
 
   constructor(props: TodoProps) {
     this.assertTitleIsValid(props.title);
@@ -31,6 +36,7 @@ export class Todo {
     this._description = props.description;
     this._completed = props.completed ?? false;
     this.createdAt = props.createdAt ?? new Date();
+    this._dueDate = props.dueDate;
   }
 
   get title(): string {
@@ -45,8 +51,25 @@ export class Todo {
     return this._completed;
   }
 
+  get dueDate(): Date | undefined {
+    return this._dueDate;
+  }
+
   toggleCompleted(): void {
     this._completed = !this._completed;
+  }
+
+  /**
+   * A todo is overdue only when it has a dueDate, that dueDate has already
+   * passed, and the todo has not been completed. A completed todo is never
+   * overdue, regardless of its dueDate.
+   */
+  isOverdue(): boolean {
+    if (!this._dueDate || this._completed) {
+      return false;
+    }
+
+    return this._dueDate.getTime() < Date.now();
   }
 
   updateDetails(details: UpdateTodoDetails): void {
@@ -58,11 +81,15 @@ export class Todo {
     if (details.description !== undefined) {
       this._description = details.description;
     }
+
+    if (details.dueDate !== undefined) {
+      this._dueDate = details.dueDate;
+    }
   }
 
   private assertTitleIsValid(title: string): void {
     if (!title || title.trim().length === 0) {
-      throw new Error('Title must not be empty');
+      throw new InvalidTodoTitleError();
     }
   }
 }

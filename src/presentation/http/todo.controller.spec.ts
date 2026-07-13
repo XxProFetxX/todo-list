@@ -3,6 +3,7 @@ import { Todo } from '../../domain/entities/todo.entity';
 import { TodoNotFoundError } from '../../domain/errors/todo-not-found.error';
 import { CreateTodoUseCase } from '../../application/use-cases/create-todo.use-case';
 import { ListTodosUseCase } from '../../application/use-cases/list-todos.use-case';
+import { ListOverdueTodosUseCase } from '../../application/use-cases/list-overdue-todos.use-case';
 import { GetTodoUseCase } from '../../application/use-cases/get-todo.use-case';
 import { UpdateTodoUseCase } from '../../application/use-cases/update-todo.use-case';
 import { DeleteTodoUseCase } from '../../application/use-cases/delete-todo.use-case';
@@ -17,6 +18,7 @@ describe('TodoController', () => {
   let controller: TodoController;
   let createTodoUseCase: jest.Mocked<Pick<CreateTodoUseCase, 'execute'>>;
   let listTodosUseCase: jest.Mocked<Pick<ListTodosUseCase, 'execute'>>;
+  let listOverdueTodosUseCase: jest.Mocked<Pick<ListOverdueTodosUseCase, 'execute'>>;
   let getTodoUseCase: jest.Mocked<Pick<GetTodoUseCase, 'execute'>>;
   let updateTodoUseCase: jest.Mocked<Pick<UpdateTodoUseCase, 'execute'>>;
   let deleteTodoUseCase: jest.Mocked<Pick<DeleteTodoUseCase, 'execute'>>;
@@ -25,6 +27,7 @@ describe('TodoController', () => {
   beforeEach(() => {
     createTodoUseCase = mockUseCase();
     listTodosUseCase = mockUseCase();
+    listOverdueTodosUseCase = mockUseCase();
     getTodoUseCase = mockUseCase();
     updateTodoUseCase = mockUseCase();
     deleteTodoUseCase = mockUseCase();
@@ -33,6 +36,7 @@ describe('TodoController', () => {
     controller = new TodoController(
       createTodoUseCase as unknown as CreateTodoUseCase,
       listTodosUseCase as unknown as ListTodosUseCase,
+      listOverdueTodosUseCase as unknown as ListOverdueTodosUseCase,
       getTodoUseCase as unknown as GetTodoUseCase,
       updateTodoUseCase as unknown as UpdateTodoUseCase,
       deleteTodoUseCase as unknown as DeleteTodoUseCase,
@@ -54,6 +58,8 @@ describe('TodoController', () => {
         description: undefined,
         completed: false,
         createdAt: todo.createdAt,
+        dueDate: undefined,
+        isOverdue: false,
       });
     });
   });
@@ -68,6 +74,20 @@ describe('TodoController', () => {
       expect(result).toHaveLength(2);
       expect(result[0].id).toBe('1');
       expect(result[1].id).toBe('2');
+    });
+  });
+
+  describe('findOverdue', () => {
+    it('delegates to ListOverdueTodosUseCase and returns mapped overdue todos', async () => {
+      const overdue = [new Todo({ id: '1', title: 'Overdue', dueDate: new Date('2000-01-01') })];
+      listOverdueTodosUseCase.execute.mockResolvedValue(overdue);
+
+      const result = await controller.findOverdue();
+
+      expect(listOverdueTodosUseCase.execute).toHaveBeenCalledTimes(1);
+      expect(result).toHaveLength(1);
+      expect(result[0].id).toBe('1');
+      expect(result[0].isOverdue).toBe(true);
     });
   });
 

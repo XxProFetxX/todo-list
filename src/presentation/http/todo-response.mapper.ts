@@ -6,6 +6,8 @@ export interface TodoResponse {
   description?: string;
   completed: boolean;
   createdAt: Date;
+  dueDate?: Date;
+  isOverdue: boolean;
 }
 
 /**
@@ -22,5 +24,7 @@ export function toTodoResponse(todo: Todo): TodoResponse {
     description: todo.description,
     completed: todo.completed,
     createdAt: todo.createdAt,
+    dueDate: todo.dueDate,
+    isOverdue: todo.isOverdue(),
   };
 }

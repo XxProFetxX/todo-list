@@ -18,6 +18,7 @@ const create_todo_use_case_1 = require("../../application/use-cases/create-todo.
 const delete_todo_use_case_1 = require("../../application/use-cases/delete-todo.use-case");
 const get_todo_use_case_1 = require("../../application/use-cases/get-todo.use-case");
 const list_todos_use_case_1 = require("../../application/use-cases/list-todos.use-case");
+const list_overdue_todos_use_case_1 = require("../../application/use-cases/list-overdue-todos.use-case");
 const toggle_todo_use_case_1 = require("../../application/use-cases/toggle-todo.use-case");
 const update_todo_use_case_1 = require("../../application/use-cases/update-todo.use-case");
 const create_todo_dto_1 = require("../../application/dtos/create-todo.dto");
@@ -25,9 +26,10 @@ const update_todo_dto_1 = require("../../application/dtos/update-todo.dto");
 const todo_not_found_error_1 = require("../../domain/errors/todo-not-found.error");
 const todo_response_mapper_1 = require("./todo-response.mapper");
 let TodoController = class TodoController {
-    constructor(createTodoUseCase, listTodosUseCase, getTodoUseCase, updateTodoUseCase, deleteTodoUseCase, toggleTodoUseCase) {
+    constructor(createTodoUseCase, listTodosUseCase, listOverdueTodosUseCase, getTodoUseCase, updateTodoUseCase, deleteTodoUseCase, toggleTodoUseCase) {
         this.createTodoUseCase = createTodoUseCase;
         this.listTodosUseCase = listTodosUseCase;
+        this.listOverdueTodosUseCase = listOverdueTodosUseCase;
         this.getTodoUseCase = getTodoUseCase;
         this.updateTodoUseCase = updateTodoUseCase;
         this.deleteTodoUseCase = deleteTodoUseCase;
@@ -39,6 +41,10 @@ let TodoController = class TodoController {
     }
     async findAll() {
         const todos = await this.listTodosUseCase.execute();
+        return todos.map(todo_response_mapper_1.toTodoResponse);
+    }
+    async findOverdue() {
+        const todos = await this.listOverdueTodosUseCase.execute();
         return todos.map(todo_response_mapper_1.toTodoResponse);
     }
     async findOne(id) {
@@ -83,6 +89,12 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], TodoController.prototype, "findAll", null);
 __decorate([
+    (0, common_1.Get)('overdue'),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], TodoController.prototype, "findOverdue", null);
+__decorate([
     (0, common_1.Get)(':id'),
     __param(0, (0, common_1.Param)('id')),
     __metadata("design:type", Function),
@@ -116,6 +128,7 @@ exports.TodoController = TodoController = __decorate([
     (0, common_1.Controller)('todos'),
     __metadata("design:paramtypes", [create_todo_use_case_1.CreateTodoUseCase,
         list_todos_use_case_1.ListTodosUseCase,
+        list_overdue_todos_use_case_1.ListOverdueTodosUseCase,
         get_todo_use_case_1.GetTodoUseCase,
         update_todo_use_case_1.UpdateTodoUseCase,
         delete_todo_use_case_1.DeleteTodoUseCase,
