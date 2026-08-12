@@ -50,4 +50,20 @@ describe('UpdateTodoDto', () => {
 
     expect(errors.some((e) => e.property === 'description')).toBe(true);
   });
+
+  it('is valid with a well-formed ISO 8601 dueDate', async () => {
+    const dto = plainToInstance(UpdateTodoDto, { dueDate: '2099-01-01T00:00:00.000Z' });
+
+    const errors = await validate(dto);
+
+    expect(errors).toHaveLength(0);
+  });
+
+  it('is invalid when dueDate is not a valid ISO 8601 string', async () => {
+    const dto = plainToInstance(UpdateTodoDto, { dueDate: 'not-a-date' });
+
+    const errors = await validate(dto);
+
+    expect(errors.some((e) => e.property === 'dueDate')).toBe(true);
+  });
 });

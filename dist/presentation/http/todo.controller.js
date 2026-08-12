@@ -21,6 +21,7 @@ const list_todos_use_case_1 = require("../../application/use-cases/list-todos.us
 const toggle_todo_use_case_1 = require("../../application/use-cases/toggle-todo.use-case");
 const update_todo_use_case_1 = require("../../application/use-cases/update-todo.use-case");
 const create_todo_dto_1 = require("../../application/dtos/create-todo.dto");
+const list_todos_query_dto_1 = require("../../application/dtos/list-todos-query.dto");
 const update_todo_dto_1 = require("../../application/dtos/update-todo.dto");
 const todo_not_found_error_1 = require("../../domain/errors/todo-not-found.error");
 const todo_response_mapper_1 = require("./todo-response.mapper");
@@ -37,8 +38,9 @@ let TodoController = class TodoController {
         const todo = await this.createTodoUseCase.execute(dto);
         return (0, todo_response_mapper_1.toTodoResponse)(todo);
     }
-    async findAll() {
-        const todos = await this.listTodosUseCase.execute();
+    async findAll(query) {
+        const filter = query.overdue !== undefined ? { overdue: query.overdue === 'true' } : {};
+        const todos = await this.listTodosUseCase.execute(filter);
         return todos.map(todo_response_mapper_1.toTodoResponse);
     }
     async findOne(id) {
@@ -78,8 +80,9 @@ __decorate([
 ], TodoController.prototype, "create", null);
 __decorate([
     (0, common_1.Get)(),
+    __param(0, (0, common_1.Query)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", []),
+    __metadata("design:paramtypes", [list_todos_query_dto_1.ListTodosQueryDto]),
     __metadata("design:returntype", Promise)
 ], TodoController.prototype, "findAll", null);
 __decorate([

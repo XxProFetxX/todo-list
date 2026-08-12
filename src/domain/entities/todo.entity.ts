@@ -4,11 +4,13 @@ export interface TodoProps {
   description?: string;
   completed?: boolean;
   createdAt?: Date;
+  dueDate?: Date;
 }
 
 export interface UpdateTodoDetails {
   title?: string;
   description?: string;
+  dueDate?: Date;
 }
 
 /**
@@ -22,6 +24,7 @@ export class Todo {
   private _title: string;
   private _description?: string;
   private _completed: boolean;
+  private _dueDate?: Date;
 
   constructor(props: TodoProps) {
     this.assertTitleIsValid(props.title);
@@ -31,6 +34,7 @@ export class Todo {
     this._description = props.description;
     this._completed = props.completed ?? false;
     this.createdAt = props.createdAt ?? new Date();
+    this._dueDate = props.dueDate;
   }
 
   get title(): string {
@@ -43,6 +47,10 @@ export class Todo {
 
   get completed(): boolean {
     return this._completed;
+  }
+
+  get dueDate(): Date | undefined {
+    return this._dueDate;
   }
 
   toggleCompleted(): void {
@@ -58,6 +66,23 @@ export class Todo {
     if (details.description !== undefined) {
       this._description = details.description;
     }
+
+    if (details.dueDate !== undefined) {
+      this._dueDate = details.dueDate;
+    }
+  }
+
+  /**
+   * A todo is overdue only when it has a dueDate in the past and is not
+   * completed. This is a derived, computed value — it is intentionally not
+   * persisted anywhere so it always reflects the current time.
+   */
+  isOverdue(): boolean {
+    if (!this._dueDate || this._completed) {
+      return false;
+    }
+
+    return this._dueDate.getTime() < Date.now();
   }
 
   private assertTitleIsValid(title: string): void {

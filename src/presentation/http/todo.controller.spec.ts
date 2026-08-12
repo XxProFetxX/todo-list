@@ -54,6 +54,8 @@ describe('TodoController', () => {
         description: undefined,
         completed: false,
         createdAt: todo.createdAt,
+        dueDate: undefined,
+        overdue: false,
       });
     });
   });
@@ -63,11 +65,36 @@ describe('TodoController', () => {
       const todos = [new Todo({ id: '1', title: 'A' }), new Todo({ id: '2', title: 'B' })];
       listTodosUseCase.execute.mockResolvedValue(todos);
 
-      const result = await controller.findAll();
+      const result = await controller.findAll({});
 
+      expect(listTodosUseCase.execute).toHaveBeenCalledWith({});
       expect(result).toHaveLength(2);
       expect(result[0].id).toBe('1');
       expect(result[1].id).toBe('2');
+    });
+
+    it('passes overdue: true to ListTodosUseCase when query.overdue is "true"', async () => {
+      listTodosUseCase.execute.mockResolvedValue([]);
+
+      await controller.findAll({ overdue: 'true' });
+
+      expect(listTodosUseCase.execute).toHaveBeenCalledWith({ overdue: true });
+    });
+
+    it('passes overdue: false to ListTodosUseCase when query.overdue is "false"', async () => {
+      listTodosUseCase.execute.mockResolvedValue([]);
+
+      await controller.findAll({ overdue: 'false' });
+
+      expect(listTodosUseCase.execute).toHaveBeenCalledWith({ overdue: false });
+    });
+
+    it('does not force an overdue filter when query.overdue is absent', async () => {
+      listTodosUseCase.execute.mockResolvedValue([]);
+
+      await controller.findAll({});
+
+      expect(listTodosUseCase.execute).toHaveBeenCalledWith({});
     });
   });
 

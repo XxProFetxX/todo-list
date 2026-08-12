@@ -5,6 +5,7 @@ import { ListTodosUseCase } from '../../application/use-cases/list-todos.use-cas
 import { ToggleTodoUseCase } from '../../application/use-cases/toggle-todo.use-case';
 import { UpdateTodoUseCase } from '../../application/use-cases/update-todo.use-case';
 import { CreateTodoDto } from '../../application/dtos/create-todo.dto';
+import { ListTodosQueryDto } from '../../application/dtos/list-todos-query.dto';
 import { UpdateTodoDto } from '../../application/dtos/update-todo.dto';
 import { TodoResponse } from './todo-response.mapper';
 export declare class TodoController {
@@ -16,7 +17,7 @@ export declare class TodoController {
     private readonly toggleTodoUseCase;
     constructor(createTodoUseCase: CreateTodoUseCase, listTodosUseCase: ListTodosUseCase, getTodoUseCase: GetTodoUseCase, updateTodoUseCase: UpdateTodoUseCase, deleteTodoUseCase: DeleteTodoUseCase, toggleTodoUseCase: ToggleTodoUseCase);
     create(dto: CreateTodoDto): Promise<TodoResponse>;
-    findAll(): Promise<TodoResponse[]>;
+    findAll(query: ListTodosQueryDto): Promise<TodoResponse[]>;
     findOne(id: string): Promise<TodoResponse>;
     update(id: string, dto: UpdateTodoDto): Promise<TodoResponse>;
     toggle(id: string): Promise<TodoResponse>;
