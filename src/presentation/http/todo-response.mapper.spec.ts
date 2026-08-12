@@ -18,6 +18,8 @@ describe('toTodoResponse', () => {
       description: '2 liters',
       completed: true,
       createdAt: todo.createdAt,
+      dueDate: undefined,
+      overdue: false,
     });
   });
 
@@ -30,5 +32,24 @@ describe('toTodoResponse', () => {
     expect(parsed.title).toBe('Buy milk');
     expect(parsed.completed).toBe(false);
     expect(parsed.id).toBe('1');
+  });
+
+  it('includes dueDate and overdue: true for a past, incomplete dueDate', () => {
+    const pastDate = new Date(Date.now() - 1000 * 60 * 60);
+    const todo = new Todo({ id: '1', title: 'Buy milk', dueDate: pastDate });
+
+    const response = toTodoResponse(todo);
+
+    expect(response.dueDate).toBe(pastDate);
+    expect(response.overdue).toBe(true);
+  });
+
+  it('reports overdue: false for a completed todo even with a past dueDate', () => {
+    const pastDate = new Date(Date.now() - 1000 * 60 * 60);
+    const todo = new Todo({ id: '1', title: 'Buy milk', dueDate: pastDate, completed: true });
+
+    const response = toTodoResponse(todo);
+
+    expect(response.overdue).toBe(false);
   });
 });

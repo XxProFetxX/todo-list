@@ -24,4 +24,9 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], CreateTodoDto.prototype, "description", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsISO8601)(),
+    __metadata("design:type", String)
+], CreateTodoDto.prototype, "dueDate", void 0);
 //# sourceMappingURL=create-todo.dto.js.map
