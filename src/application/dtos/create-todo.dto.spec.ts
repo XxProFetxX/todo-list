@@ -53,4 +53,28 @@ describe('CreateTodoDto', () => {
 
     expect(errors.some((e) => e.property === 'description')).toBe(true);
   });
+
+  it('is valid with a title and an ISO 8601 dueDate', async () => {
+    const dto = plainToInstance(CreateTodoDto, { title: 'Buy milk', dueDate: '2030-01-01T00:00:00.000Z' });
+
+    const errors = await validate(dto);
+
+    expect(errors).toHaveLength(0);
+  });
+
+  it('is valid without a dueDate', async () => {
+    const dto = plainToInstance(CreateTodoDto, { title: 'Buy milk' });
+
+    const errors = await validate(dto);
+
+    expect(errors).toHaveLength(0);
+  });
+
+  it('is invalid when dueDate is not a valid ISO 8601 date', async () => {
+    const dto = plainToInstance(CreateTodoDto, { title: 'Buy milk', dueDate: 'not-a-date' });
+
+    const errors = await validate(dto);
+
+    expect(errors.some((e) => e.property === 'dueDate')).toBe(true);
+  });
 });

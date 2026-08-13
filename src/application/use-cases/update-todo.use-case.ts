@@ -15,7 +15,11 @@ export class UpdateTodoUseCase {
       throw new TodoNotFoundError(id);
     }
 
-    todo.updateDetails({ title: dto.title, description: dto.description });
+    todo.updateDetails({
+      title: dto.title,
+      description: dto.description,
+      dueDate: dto.dueDate !== undefined ? new Date(dto.dueDate) : undefined,
+    });
 
     return this.todoRepository.save(todo);
   }

@@ -35,4 +35,16 @@ describe('CreateTodoUseCase', () => {
     expect(first.id).toBeTruthy();
     expect(second.id).toBeTruthy();
   });
+
+  it('creates a Todo with an optional dueDate', async () => {
+    const result = await useCase.execute({ title: 'Buy milk', dueDate: '2030-01-01T00:00:00.000Z' });
+
+    expect(result.dueDate).toEqual(new Date('2030-01-01T00:00:00.000Z'));
+  });
+
+  it('creates a Todo without a dueDate when none is given', async () => {
+    const result = await useCase.execute({ title: 'Buy milk' });
+
+    expect(result.dueDate).toBeUndefined();
+  });
 });

@@ -13,6 +13,7 @@ export class CreateTodoUseCase {
       id: randomUUID(),
       title: dto.title,
       description: dto.description,
+      dueDate: dto.dueDate !== undefined ? new Date(dto.dueDate) : undefined,
     });
 
     return this.todoRepository.save(todo);

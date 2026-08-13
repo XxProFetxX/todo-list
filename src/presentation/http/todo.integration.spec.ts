@@ -80,4 +80,69 @@ describe('Todo HTTP API (integration)', () => {
   it('returns 404 when deleting a non-existent todo', async () => {
     await request(app.getHttpServer()).delete('/todos/does-not-exist').expect(404);
   });
+
+  it('rejects creation with an invalid dueDate', async () => {
+    await request(app.getHttpServer()).post('/todos').send({ title: 'Buy milk', dueDate: 'not-a-date' }).expect(400);
+  });
+
+  it('rejects updating with an invalid dueDate', async () => {
+    const createResponse = await request(app.getHttpServer()).post('/todos').send({ title: 'Buy milk' }).expect(201);
+
+    await request(app.getHttpServer())
+      .patch(`/todos/${createResponse.body.id}`)
+      .send({ dueDate: 'not-a-date' })
+      .expect(400);
+  });
+
+  it('creates a todo with a future dueDate that is not overdue', async () => {
+    const futureDate = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+
+    const createResponse = await request(app.getHttpServer())
+      .post('/todos')
+      .send({ title: 'Buy milk', dueDate: futureDate })
+      .expect(201);
+
+    expect(createResponse.body.dueDate).toBe(futureDate);
+    expect(createResponse.body.overdue).toBe(false);
+  });
+
+  it('marks a todo as overdue once its dueDate is in the past, unless completed', async () => {
+    const pastDate = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+
+    const createResponse = await request(app.getHttpServer())
+      .post('/todos')
+      .send({ title: 'Buy milk', dueDate: pastDate })
+      .expect(201);
+    const id = createResponse.body.id;
+
+    await request(app.getHttpServer())
+      .get(`/todos/${id}`)
+      .expect(200)
+      .expect((res) => {
+        expect(res.body.overdue).toBe(true);
+      });
+
+    await request(app.getHttpServer()).patch(`/todos/${id}/toggle`).expect(200);
+
+    await request(app.getHttpServer())
+      .get(`/todos/${id}`)
+      .expect(200)
+      .expect((res) => {
+        expect(res.body.overdue).toBe(false);
+      });
+  });
+
+  it('filters todos with GET /todos?overdue=true', async () => {
+    const pastDate = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const futureDate = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+
+    await request(app.getHttpServer()).post('/todos').send({ title: 'Overdue', dueDate: pastDate }).expect(201);
+    await request(app.getHttpServer()).post('/todos').send({ title: 'Not overdue', dueDate: futureDate }).expect(201);
+    await request(app.getHttpServer()).post('/todos').send({ title: 'No due date' }).expect(201);
+
+    const response = await request(app.getHttpServer()).get('/todos?overdue=true').expect(200);
+
+    expect(response.body.length).toBeGreaterThan(0);
+    expect(response.body.every((todo: { overdue: boolean }) => todo.overdue === true)).toBe(true);
+  });
 });

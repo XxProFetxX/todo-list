@@ -7,6 +7,8 @@ function toTodoResponse(todo) {
         title: todo.title,
         description: todo.description,
         completed: todo.completed,
+        dueDate: todo.dueDate,
+        overdue: todo.isOverdue(),
         createdAt: todo.createdAt,
     };
 }
