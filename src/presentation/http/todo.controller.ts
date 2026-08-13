@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, NotFoundException, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, NotFoundException, Param, Patch, Post, Query } from '@nestjs/common';
 import { CreateTodoUseCase } from '../../application/use-cases/create-todo.use-case';
 import { DeleteTodoUseCase } from '../../application/use-cases/delete-todo.use-case';
 import { GetTodoUseCase } from '../../application/use-cases/get-todo.use-case';
@@ -7,6 +7,7 @@ import { ToggleTodoUseCase } from '../../application/use-cases/toggle-todo.use-c
 import { UpdateTodoUseCase } from '../../application/use-cases/update-todo.use-case';
 import { CreateTodoDto } from '../../application/dtos/create-todo.dto';
 import { UpdateTodoDto } from '../../application/dtos/update-todo.dto';
+import { ListTodosQueryDto } from '../../application/dtos/list-todos-query.dto';
 import { TodoNotFoundError } from '../../domain/errors/todo-not-found.error';
 import { toTodoResponse, TodoResponse } from './todo-response.mapper';
 
@@ -28,8 +29,8 @@ export class TodoController {
   }
 
   @Get()
-  async findAll(): Promise<TodoResponse[]> {
-    const todos = await this.listTodosUseCase.execute();
+  async findAll(@Query() query: ListTodosQueryDto = {}): Promise<TodoResponse[]> {
+    const todos = await this.listTodosUseCase.execute({ overdue: query.overdue });
     return todos.map(toTodoResponse);
   }
 
