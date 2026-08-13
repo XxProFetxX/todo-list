@@ -54,6 +54,8 @@ describe('TodoController', () => {
         description: undefined,
         completed: false,
         createdAt: todo.createdAt,
+        dueDate: undefined,
+        overdue: false,
       });
     });
   });
@@ -68,6 +70,22 @@ describe('TodoController', () => {
       expect(result).toHaveLength(2);
       expect(result[0].id).toBe('1');
       expect(result[1].id).toBe('2');
+    });
+
+    it('calls ListTodosUseCase with { overdue: true } when the query is "true"', async () => {
+      listTodosUseCase.execute.mockResolvedValue([]);
+
+      await controller.findAll('true');
+
+      expect(listTodosUseCase.execute).toHaveBeenCalledWith({ overdue: true });
+    });
+
+    it('calls ListTodosUseCase with { overdue: false } when the query is omitted', async () => {
+      listTodosUseCase.execute.mockResolvedValue([]);
+
+      await controller.findAll();
+
+      expect(listTodosUseCase.execute).toHaveBeenCalledWith({ overdue: false });
     });
   });
 

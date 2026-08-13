@@ -16,7 +16,7 @@ export declare class TodoController {
     private readonly toggleTodoUseCase;
     constructor(createTodoUseCase: CreateTodoUseCase, listTodosUseCase: ListTodosUseCase, getTodoUseCase: GetTodoUseCase, updateTodoUseCase: UpdateTodoUseCase, deleteTodoUseCase: DeleteTodoUseCase, toggleTodoUseCase: ToggleTodoUseCase);
     create(dto: CreateTodoDto): Promise<TodoResponse>;
-    findAll(): Promise<TodoResponse[]>;
+    findAll(overdue?: string): Promise<TodoResponse[]>;
     findOne(id: string): Promise<TodoResponse>;
     update(id: string, dto: UpdateTodoDto): Promise<TodoResponse>;
     toggle(id: string): Promise<TodoResponse>;

@@ -11,6 +11,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CreateTodoDto = void 0;
 const class_validator_1 = require("class-validator");
+const is_valid_due_date_decorator_1 = require("./validators/is-valid-due-date.decorator");
 class CreateTodoDto {
 }
 exports.CreateTodoDto = CreateTodoDto;
@@ -24,4 +25,9 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], CreateTodoDto.prototype, "description", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, is_valid_due_date_decorator_1.IsValidDueDate)(),
+    __metadata("design:type", String)
+], CreateTodoDto.prototype, "dueDate", void 0);
 //# sourceMappingURL=create-todo.dto.js.map
