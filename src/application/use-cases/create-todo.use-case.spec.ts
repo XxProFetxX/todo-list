@@ -27,6 +27,13 @@ describe('CreateTodoUseCase', () => {
     expect(result.description).toBe('2 liters');
   });
 
+  it('creates a Todo with a dueDate converted to a Date', async () => {
+    const result = await useCase.execute({ title: 'Buy milk', dueDate: '2030-01-01T00:00:00.000Z' });
+
+    expect(result.dueDate).toBeInstanceOf(Date);
+    expect(result.dueDate?.toISOString()).toBe('2030-01-01T00:00:00.000Z');
+  });
+
   it('generates a unique id for each created todo', async () => {
     const first = await useCase.execute({ title: 'First' });
     const second = await useCase.execute({ title: 'Second' });

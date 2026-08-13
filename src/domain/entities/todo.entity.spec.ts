@@ -58,4 +58,47 @@ describe('Todo entity', () => {
 
     expect(() => todo.updateDetails({ title: '   ' })).toThrow('Title must not be empty');
   });
+
+  it('accepts an optional dueDate', () => {
+    const dueDate = new Date('2030-01-01T00:00:00.000Z');
+    const todo = new Todo({ id: '1', title: 'Buy milk', dueDate });
+
+    expect(todo.dueDate).toBe(dueDate);
+  });
+
+  it('isOverdue is false when there is no dueDate', () => {
+    const todo = new Todo({ id: '1', title: 'Buy milk' });
+
+    expect(todo.isOverdue()).toBe(false);
+  });
+
+  it('isOverdue is true when dueDate is in the past and the todo is not completed', () => {
+    const pastDueDate = new Date(Date.now() - 1000 * 60 * 60);
+    const todo = new Todo({ id: '1', title: 'Buy milk', dueDate: pastDueDate });
+
+    expect(todo.isOverdue()).toBe(true);
+  });
+
+  it('isOverdue is false when dueDate is in the past but the todo is completed', () => {
+    const pastDueDate = new Date(Date.now() - 1000 * 60 * 60);
+    const todo = new Todo({ id: '1', title: 'Buy milk', dueDate: pastDueDate, completed: true });
+
+    expect(todo.isOverdue()).toBe(false);
+  });
+
+  it('isOverdue is false when dueDate is in the future', () => {
+    const futureDueDate = new Date(Date.now() + 1000 * 60 * 60);
+    const todo = new Todo({ id: '1', title: 'Buy milk', dueDate: futureDueDate });
+
+    expect(todo.isOverdue()).toBe(false);
+  });
+
+  it('updates dueDate via updateDetails', () => {
+    const todo = new Todo({ id: '1', title: 'Buy milk' });
+    const dueDate = new Date('2030-01-01T00:00:00.000Z');
+
+    todo.updateDetails({ dueDate });
+
+    expect(todo.dueDate).toBe(dueDate);
+  });
 });

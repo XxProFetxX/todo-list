@@ -28,4 +28,24 @@ describe('ListTodosUseCase', () => {
 
     expect(result).toEqual([]);
   });
+
+  it('returns only overdue todos when filter.overdue is true', async () => {
+    const overdueTodo = new Todo({ id: '1', title: 'A', dueDate: new Date(Date.now() - 1000 * 60) });
+    const notOverdueTodo = new Todo({ id: '2', title: 'B' });
+    repository.findAll.mockResolvedValue([overdueTodo, notOverdueTodo]);
+
+    const result = await useCase.execute({ overdue: true });
+
+    expect(result).toEqual([overdueTodo]);
+  });
+
+  it('returns all todos when filter.overdue is false', async () => {
+    const overdueTodo = new Todo({ id: '1', title: 'A', dueDate: new Date(Date.now() - 1000 * 60) });
+    const notOverdueTodo = new Todo({ id: '2', title: 'B' });
+    repository.findAll.mockResolvedValue([overdueTodo, notOverdueTodo]);
+
+    const result = await useCase.execute({ overdue: false });
+
+    expect(result).toEqual([overdueTodo, notOverdueTodo]);
+  });
 });

@@ -5,5 +5,7 @@ export interface TodoResponse {
     description?: string;
     completed: boolean;
     createdAt: Date;
+    dueDate?: Date;
+    overdue: boolean;
 }
 export declare function toTodoResponse(todo: Todo): TodoResponse;

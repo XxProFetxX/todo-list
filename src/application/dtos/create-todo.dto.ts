@@ -1,4 +1,5 @@
 import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { IsValidDueDate } from './validators/is-valid-due-date.decorator';
 
 export class CreateTodoDto {
   @IsString()
@@ -8,4 +9,8 @@ export class CreateTodoDto {
   @IsOptional()
   @IsString()
   description?: string;
+
+  @IsOptional()
+  @IsValidDueDate()
+  dueDate?: string;
 }
