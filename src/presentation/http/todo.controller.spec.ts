@@ -53,6 +53,8 @@ describe('TodoController', () => {
         title: 'Buy milk',
         description: undefined,
         completed: false,
+        dueDate: undefined,
+        overdue: false,
         createdAt: todo.createdAt,
       });
     });
@@ -68,6 +70,22 @@ describe('TodoController', () => {
       expect(result).toHaveLength(2);
       expect(result[0].id).toBe('1');
       expect(result[1].id).toBe('2');
+    });
+
+    it('passes the overdue filter to ListTodosUseCase when overdue=true', async () => {
+      listTodosUseCase.execute.mockResolvedValue([]);
+
+      await controller.findAll('true');
+
+      expect(listTodosUseCase.execute).toHaveBeenCalledWith({ overdue: true });
+    });
+
+    it('does not filter by overdue when the query param is absent', async () => {
+      listTodosUseCase.execute.mockResolvedValue([]);
+
+      await controller.findAll();
+
+      expect(listTodosUseCase.execute).toHaveBeenCalledWith({ overdue: false });
     });
   });
 

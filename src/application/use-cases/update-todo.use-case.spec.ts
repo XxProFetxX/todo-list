@@ -30,4 +30,24 @@ describe('UpdateTodoUseCase', () => {
     await expect(useCase.execute('missing', { title: 'X' })).rejects.toThrow(TodoNotFoundError);
     expect(repository.save).not.toHaveBeenCalled();
   });
+
+  it('updates dueDate and persists the change', async () => {
+    const todo = new Todo({ id: '1', title: 'Buy milk' });
+    repository.findById.mockResolvedValue(todo);
+
+    const result = await useCase.execute('1', { dueDate: '2030-01-01T00:00:00.000Z' });
+
+    expect(result.dueDate).toEqual(new Date('2030-01-01T00:00:00.000Z'));
+    expect(repository.save).toHaveBeenCalledWith(todo);
+  });
+
+  it('keeps current dueDate when updateDetails receives no dueDate', async () => {
+    const dueDate = new Date('2030-01-01T00:00:00.000Z');
+    const todo = new Todo({ id: '1', title: 'Buy milk', dueDate });
+    repository.findById.mockResolvedValue(todo);
+
+    const result = await useCase.execute('1', { title: 'New title' });
+
+    expect(result.dueDate).toEqual(dueDate);
+  });
 });

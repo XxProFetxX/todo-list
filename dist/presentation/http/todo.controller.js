@@ -37,8 +37,8 @@ let TodoController = class TodoController {
         const todo = await this.createTodoUseCase.execute(dto);
         return (0, todo_response_mapper_1.toTodoResponse)(todo);
     }
-    async findAll() {
-        const todos = await this.listTodosUseCase.execute();
+    async findAll(overdue) {
+        const todos = await this.listTodosUseCase.execute({ overdue: overdue === 'true' });
         return todos.map(todo_response_mapper_1.toTodoResponse);
     }
     async findOne(id) {
@@ -78,8 +78,9 @@ __decorate([
 ], TodoController.prototype, "create", null);
 __decorate([
     (0, common_1.Get)(),
+    __param(0, (0, common_1.Query)('overdue')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", []),
+    __metadata("design:paramtypes", [String]),
     __metadata("design:returntype", Promise)
 ], TodoController.prototype, "findAll", null);
 __decorate([
