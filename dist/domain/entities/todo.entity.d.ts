@@ -4,10 +4,12 @@ export interface TodoProps {
     description?: string;
     completed?: boolean;
     createdAt?: Date;
+    dueDate?: Date;
 }
 export interface UpdateTodoDetails {
     title?: string;
     description?: string;
+    dueDate?: Date;
 }
 export declare class Todo {
     readonly id: string;
@@ -15,11 +17,14 @@ export declare class Todo {
     private _title;
     private _description?;
     private _completed;
+    private _dueDate?;
     constructor(props: TodoProps);
     get title(): string;
     get description(): string | undefined;
     get completed(): boolean;
+    get dueDate(): Date | undefined;
     toggleCompleted(): void;
     updateDetails(details: UpdateTodoDetails): void;
+    isOverdue(): boolean;
     private assertTitleIsValid;
 }

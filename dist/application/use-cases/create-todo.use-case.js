@@ -26,6 +26,7 @@ let CreateTodoUseCase = class CreateTodoUseCase {
             id: (0, node_crypto_1.randomUUID)(),
             title: dto.title,
             description: dto.description,
+            dueDate: dto.dueDate ? new Date(dto.dueDate) : undefined,
         });
         return this.todoRepository.save(todo);
     }

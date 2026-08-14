@@ -9,6 +9,7 @@ class Todo {
         this._description = props.description;
         this._completed = props.completed ?? false;
         this.createdAt = props.createdAt ?? new Date();
+        this._dueDate = props.dueDate;
     }
     get title() {
         return this._title;
@@ -18,6 +19,9 @@ class Todo {
     }
     get completed() {
         return this._completed;
+    }
+    get dueDate() {
+        return this._dueDate;
     }
     toggleCompleted() {
         this._completed = !this._completed;
@@ -30,6 +34,12 @@ class Todo {
         if (details.description !== undefined) {
             this._description = details.description;
         }
+        if (details.dueDate !== undefined) {
+            this._dueDate = details.dueDate;
+        }
+    }
+    isOverdue() {
+        return !this._completed && this._dueDate !== undefined && this._dueDate.getTime() < Date.now();
     }
     assertTitleIsValid(title) {
         if (!title || title.trim().length === 0) {

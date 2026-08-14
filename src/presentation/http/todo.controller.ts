@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, NotFoundException, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, NotFoundException, Param, Patch, Post, Query } from '@nestjs/common';
 import { CreateTodoUseCase } from '../../application/use-cases/create-todo.use-case';
 import { DeleteTodoUseCase } from '../../application/use-cases/delete-todo.use-case';
 import { GetTodoUseCase } from '../../application/use-cases/get-todo.use-case';
@@ -28,8 +28,8 @@ export class TodoController {
   }
 
   @Get()
-  async findAll(): Promise<TodoResponse[]> {
-    const todos = await this.listTodosUseCase.execute();
+  async findAll(@Query('overdue') overdue?: string): Promise<TodoResponse[]> {
+    const todos = await this.listTodosUseCase.execute({ overdue: overdue === 'true' });
     return todos.map(toTodoResponse);
   }
 
