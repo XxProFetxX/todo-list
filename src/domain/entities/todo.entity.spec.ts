@@ -58,4 +58,62 @@ describe('Todo entity', () => {
 
     expect(() => todo.updateDetails({ title: '   ' })).toThrow('Title must not be empty');
   });
+
+  it('accepts an optional dueDate', () => {
+    const dueDate = new Date('2030-01-01T00:00:00.000Z');
+    const todo = new Todo({ id: '1', title: 'Buy milk', dueDate });
+
+    expect(todo.dueDate).toBe(dueDate);
+  });
+
+  it('has no due date when none is provided', () => {
+    const todo = new Todo({ id: '1', title: 'Buy milk' });
+
+    expect(todo.dueDate).toBeUndefined();
+  });
+
+  it('isOverdue returns true when dueDate is in the past and not completed', () => {
+    const dueDate = new Date(Date.now() - 1000);
+    const todo = new Todo({ id: '1', title: 'Buy milk', dueDate });
+
+    expect(todo.isOverdue()).toBe(true);
+  });
+
+  it('isOverdue returns false when dueDate is in the future', () => {
+    const dueDate = new Date(Date.now() + 1000 * 60 * 60);
+    const todo = new Todo({ id: '1', title: 'Buy milk', dueDate });
+
+    expect(todo.isOverdue()).toBe(false);
+  });
+
+  it('isOverdue returns false when completed even with a past dueDate', () => {
+    const dueDate = new Date(Date.now() - 1000);
+    const todo = new Todo({ id: '1', title: 'Buy milk', dueDate, completed: true });
+
+    expect(todo.isOverdue()).toBe(false);
+  });
+
+  it('isOverdue returns false when there is no dueDate', () => {
+    const todo = new Todo({ id: '1', title: 'Buy milk' });
+
+    expect(todo.isOverdue()).toBe(false);
+  });
+
+  it('updates dueDate via updateDetails', () => {
+    const todo = new Todo({ id: '1', title: 'Buy milk' });
+    const dueDate = new Date('2030-01-01T00:00:00.000Z');
+
+    todo.updateDetails({ dueDate });
+
+    expect(todo.dueDate).toBe(dueDate);
+  });
+
+  it('keeps current dueDate when updateDetails receives an undefined dueDate', () => {
+    const dueDate = new Date('2030-01-01T00:00:00.000Z');
+    const todo = new Todo({ id: '1', title: 'Buy milk', dueDate });
+
+    todo.updateDetails({});
+
+    expect(todo.dueDate).toBe(dueDate);
+  });
 });

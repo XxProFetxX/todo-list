@@ -80,4 +80,95 @@ describe('Todo HTTP API (integration)', () => {
   it('returns 404 when deleting a non-existent todo', async () => {
     await request(app.getHttpServer()).delete('/todos/does-not-exist').expect(404);
   });
+
+  it('marks a created todo as overdue when its dueDate is in the past', async () => {
+    const pastDueDate = new Date(Date.now() - 60_000).toISOString();
+
+    const response = await request(app.getHttpServer())
+      .post('/todos')
+      .send({ title: 'Overdue task', dueDate: pastDueDate })
+      .expect(201);
+
+    expect(response.body.overdue).toBe(true);
+
+    await request(app.getHttpServer()).delete(`/todos/${response.body.id}`).expect(204);
+  });
+
+  it('does not mark a created todo as overdue when its dueDate is in the future', async () => {
+    const futureDueDate = new Date(Date.now() + 60_000).toISOString();
+
+    const response = await request(app.getHttpServer())
+      .post('/todos')
+      .send({ title: 'Future task', dueDate: futureDueDate })
+      .expect(201);
+
+    expect(response.body.overdue).toBe(false);
+  });
+
+  it('marks an overdue todo as not overdue once it is toggled to completed', async () => {
+    const pastDueDate = new Date(Date.now() - 60_000).toISOString();
+
+    const createResponse = await request(app.getHttpServer())
+      .post('/todos')
+      .send({ title: 'Overdue task', dueDate: pastDueDate })
+      .expect(201);
+    const id = createResponse.body.id;
+
+    const toggleResponse = await request(app.getHttpServer()).patch(`/todos/${id}/toggle`).expect(200);
+
+    expect(toggleResponse.body.completed).toBe(true);
+    expect(toggleResponse.body.overdue).toBe(false);
+  });
+
+  it('updates dueDate via PATCH /todos/:id', async () => {
+    const createResponse = await request(app.getHttpServer())
+      .post('/todos')
+      .send({ title: 'Task with due date' })
+      .expect(201);
+    const id = createResponse.body.id;
+    const newDueDate = new Date(Date.now() + 60_000).toISOString();
+
+    const updateResponse = await request(app.getHttpServer())
+      .patch(`/todos/${id}`)
+      .send({ dueDate: newDueDate })
+      .expect(200);
+
+    expect(new Date(updateResponse.body.dueDate).toISOString()).toBe(newDueDate);
+  });
+
+  it('returns 400 when creating a todo with an invalid dueDate string', async () => {
+    await request(app.getHttpServer())
+      .post('/todos')
+      .send({ title: 'Bad date task', dueDate: 'not-a-date' })
+      .expect(400);
+  });
+
+  it('filters to only overdue and not-completed todos via GET /todos?overdue=true', async () => {
+    const pastDueDate = new Date(Date.now() - 60_000).toISOString();
+    const futureDueDate = new Date(Date.now() + 60_000).toISOString();
+
+    const overdueResponse = await request(app.getHttpServer())
+      .post('/todos')
+      .send({ title: 'Overdue and incomplete', dueDate: pastDueDate })
+      .expect(201);
+
+    await request(app.getHttpServer())
+      .post('/todos')
+      .send({ title: 'Due in the future', dueDate: futureDueDate })
+      .expect(201);
+
+    const completedOverdueResponse = await request(app.getHttpServer())
+      .post('/todos')
+      .send({ title: 'Overdue but completed', dueDate: pastDueDate })
+      .expect(201);
+    await request(app.getHttpServer())
+      .patch(`/todos/${completedOverdueResponse.body.id}/toggle`)
+      .expect(200);
+
+    const filteredResponse = await request(app.getHttpServer()).get('/todos?overdue=true').expect(200);
+
+    expect(filteredResponse.body).toHaveLength(1);
+    expect(filteredResponse.body[0].id).toBe(overdueResponse.body.id);
+    expect(filteredResponse.body[0].overdue).toBe(true);
+  });
 });

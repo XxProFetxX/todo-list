@@ -19,8 +19,12 @@ let ListTodosUseCase = class ListTodosUseCase {
     constructor(todoRepository) {
         this.todoRepository = todoRepository;
     }
-    async execute() {
-        return this.todoRepository.findAll();
+    async execute(filter) {
+        const todos = await this.todoRepository.findAll();
+        if (filter?.overdue) {
+            return todos.filter((todo) => todo.isOverdue());
+        }
+        return todos;
     }
 };
 exports.ListTodosUseCase = ListTodosUseCase;
